@@ -1,65 +1,254 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NEXO | Services Near You</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101114;color:white;font-family:Arial,sans-serif}
-header{padding:25px 20px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:30px;font-weight:900;letter-spacing:4px;color:#d6d6d6}
-.lang{background:#25262b;color:white;border:1px solid #555;padding:10px;border-radius:9px}
-main{padding:20px}
-.hero{padding:28px 22px;border:1px solid #41434a;border-radius:20px;background:linear-gradient(135deg,#292b31,#111216)}
-.hero h1{font-size:34px;margin:0 0 12px}
-.hero p{color:#b7b8bd;line-height:1.6}
-.search{width:100%;padding:16px;border-radius:12px;border:1px solid #555;background:#222329;color:white;margin:22px 0;font-size:16px}
-h2{font-size:21px;margin-top:28px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.service{background:#202126;border:1px solid #393a40;padding:20px 12px;border-radius:16px}
-.service span{font-size:30px}
-.service h3{font-size:16px;margin-bottom:5px}
-.service p{font-size:12px;color:#aaa}
-.cta{display:block;text-align:center;background:#d4d4d4;color:#111;padding:16px;border-radius:12px;text-decoration:none;font-weight:bold;margin-top:25px}
-footer{text-align:center;padding:30px;color:#777;font-size:12px}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101114;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 25px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: #d6d6d6;
+}
+
+.lang {
+  background: #25262b;
+  color: white;
+  border: 1px solid #555;
+  padding: 10px 15px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+main {
+  padding: 20px;
+  max-width: 850px;
+  margin: auto;
+}
+
+.hero {
+  padding: 28px 22px;
+  border: 1px solid #41434a;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #292b31, #111216);
+}
+
+.hero h1 {
+  font-size: 34px;
+  margin: 0 0 12px;
+}
+
+.hero p {
+  color: #b7b8bd;
+  line-height: 1.6;
+}
+
+.search {
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #555;
+  background: #222329;
+  color: white;
+  margin: 22px 0;
+  font-size: 16px;
+}
+
+h2 {
+  font-size: 21px;
+  margin-top: 28px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.service {
+  background: #202126;
+  border: 1px solid #393a40;
+  padding: 20px 12px;
+  border-radius: 16px;
+}
+
+.service span {
+  font-size: 30px;
+}
+
+.service h3 {
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+.service p {
+  font-size: 12px;
+  color: #aaa;
+}
+
+.cta {
+  display: block;
+  text-align: center;
+  background: #d4d4d4;
+  color: #111;
+  padding: 16px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: bold;
+  margin-top: 25px;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #777;
+  font-size: 12px;
+}
+
+[dir="rtl"] body {
+  text-align: right;
+}
+
+[dir="rtl"] .logo {
+  letter-spacing: 2px;
+}
+
+@media (max-width: 400px) {
+  .hero h1 {
+    font-size: 27px;
+  }
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<div class="logo">NEXO.</div>
-<button class="lang" onclick="changeLang()">KU / EN</button>
+  <div class="logo">NEXO.</div>
+  <button class="lang" onclick="changeLang()">KU / EN</button>
 </header>
+
 <main>
+
 <section class="hero">
-<h1 id="heading">Find trusted services near you.</h1>
-<p id="description">Connect with skilled professionals for your everyday needs.</p>
+  <h1 id="heading">Find trusted services near you.</h1>
+  <p id="description">Connect with skilled professionals for your everyday needs.</p>
 </section>
-<input class="search" id="search" placeholder="Search for a service...">
+
+<input
+  class="search"
+  id="search"
+  placeholder="Search for a service..."
+  oninput="searchServices()"
+>
+
 <h2 id="servicesTitle">Explore Services</h2>
-<div class="grid">
-<div class="service"><span>⚡</span><h3>Electrician</h3><p>Electrical repairs</p></div>
-<div class="service"><span>🔧</span><h3>Plumber</h3><p>Water & plumbing</p></div>
-<div class="service"><span>❄️</span><h3>AC Repair</h3><p>Cooling & heating</p></div>
-<div class="service"><span>🚗</span><h3>Car Mechanic</h3><p>Car maintenance</p></div>
-<div class="service"><span>🧹</span><h3>Cleaning</h3><p>Home cleaning</p></div>
-<div class="service"><span>🎨</span><h3>Painting</h3><p>Home painting</p></div>
+
+<div class="grid" id="serviceGrid">
+
+  <div class="service">
+    <span>⚡</span>
+    <h3>Electrician</h3>
+    <p>Electrical repairs</p>
+  </div>
+
+  <div class="service">
+    <span>🔧</span>
+    <h3>Plumber</h3>
+    <p>Water & plumbing</p>
+  </div>
+
+  <div class="service">
+    <span>❄️</span>
+    <h3>AC Repair</h3>
+    <p>Cooling & heating</p>
+  </div>
+
+  <div class="service">
+    <span>🚗</span>
+    <h3>Car Mechanic</h3>
+    <p>Car maintenance</p>
+  </div>
+
+  <div class="service">
+    <span>🧹</span>
+    <h3>Cleaning</h3>
+    <p>Home cleaning</p>
+  </div>
+
+  <div class="service">
+    <span>🎨</span>
+    <h3>Painting</h3>
+    <p>Home painting</p>
+  </div>
+
 </div>
-<a class="cta" href="https://wa.me/" id="contact">Contact NEXO</a>
+
+<a class="cta" href="https://wa.me/" id="contact">
+  Contact NEXO
+</a>
+
 </main>
+
 <footer>© 2026 NEXO. All rights reserved.</footer>
+
 <script>
-let kurdish=false;
-  
-function changeLang(){
+let kurdish = false;
+
+const kuServices = [
+  ['کارەباکار', 'چاککردنەوەی کارەبا'],
+  ['بۆری‌کار', 'چاککردنەوەی بۆری و ئاو'],
+  ['چاککردنی سپلیت', 'ساردکردنەوە و گەرمکردنەوە'],
+  ['میکانیکی ئۆتۆمبێل', 'چاککردنەوەی ئۆتۆمبێل'],
+  ['پاککردنەوە', 'پاککردنەوەی ماڵ'],
+  ['بۆیاخکاری', 'بۆیاخکردنی ماڵ']
+];
+
+const enServices = [
+  ['Electrician', 'Electrical repairs'],
+  ['Plumber', 'Water & plumbing'],
+  ['AC Repair', 'Cooling & heating'],
+  ['Car Mechanic', 'Car maintenance'],
+  ['Cleaning', 'Home cleaning'],
+  ['Painting', 'Home painting']
+];
+
+function changeLang() {
   kurdish = !kurdish;
 
+  document.documentElement.lang = kurdish ? 'ku' : 'en';
+  document.documentElement.dir = kurdish ? 'rtl' : 'ltr';
+
   document.getElementById('heading').textContent =
-    kurdish ? 'خزمەتگوزارییە باوەڕپێکراوەکان بدۆزەرەوە' : 'Find trusted services near you.';
+    kurdish
+      ? 'خزمەتگوزارییە باوەڕپێکراوەکان بدۆزەرەوە'
+      : 'Find trusted services near you.';
 
   document.getElementById('description').textContent =
-    kurdish ? 'بە ئاسانی پەیوەندی بە پسپۆڕانەوە بکە.' : 'Connect with skilled professionals for your everyday needs.';
+    kurdish
+      ? 'بە ئاسانی پەیوەندی بە پسپۆڕانەوە بکە.'
+      : 'Connect with skilled professionals for your everyday needs.';
 
   document.getElementById('servicesTitle').textContent =
     kurdish ? 'خزمەتگوزارییەکان' : 'Explore Services';
@@ -68,46 +257,32 @@ function changeLang(){
     kurdish ? 'بگەڕێ بۆ خزمەتگوزاری...' : 'Search for a service...';
 
   document.getElementById('contact').textContent =
-    kurdish ? 'پەیوەندی بکە' : 'Contact NEXO';
+    kurdish ? 'پەیوەندی بکە بە NEXO' : 'Contact NEXO';
+
+  const services = document.querySelectorAll('.service');
+  const names = kurdish ? kuServices : enServices;
+
+  services.forEach((service, i) => {
+    service.querySelector('h3').textContent = names[i][0];
+    service.querySelector('p').textContent = names[i][1];
+  });
+
+  searchServices();
+}
+
+function searchServices() {
+  const query = document.getElementById('search').value
+    .trim()
+    .toLowerCase();
 
   const services = document.querySelectorAll('.service');
 
-  const kuServices = [
-    ['کارەباکار', 'چاککردنەوەی کارەبا'],
-    ['بۆری‌کار', 'چاککردنەوەی بۆری و ئاو'],
-    ['چاککردنی سپلیت', 'ساردکردنەوە و گەرمکردنەوە'],
-    ['میکانیکی ئۆتۆمبێل', 'چاککردنەوەی ئۆتۆمبێل'],
-    ['پاککردنەوە', 'پاککردنەوەی ماڵ'],
-    ['بۆیاخکاری', 'بۆیاخکردنی ماڵ']
-  ];
-
-  const enServices = [
-    ['Electrician', 'Electrical repairs'],
-    ['Plumber', 'Water & plumbing'],
-    ['AC Repair', 'Cooling & heating'],
-    ['Car Mechanic', 'Car maintenance'],
-    ['Cleaning', 'Home cleaning'],
-    ['Painting', 'Home painting']
-  ];
-
-  services.forEach((service, i) => {
-    service.querySelector('h3').textContent =
-      (kurdish ? kuServices : enServices)[i][0];
-    service.querySelector('p').textContent =
-      (kurdish ? kuServices : enServices)[i][1];
+  services.forEach(service => {
+    const content = service.textContent.toLowerCase();
+    service.style.display = content.includes(query) ? '' : 'none';
   });
-
-  document.documentElement.dir = kurdish ? 'rtl' : 'ltr';
-}
-
-kurdish=!kurdish;
-document.getElementById('heading').textContent=kurdish?'خزمەتگوزارییە باوەڕپێکراوەکان بدۆزەرەوە':'Find trusted services near you.';
-document.getElementById('description').textContent=kurdish?'بە ئاسانی پەیوەندی بە پسپۆڕانەوە بکە.':'Connect with skilled professionals for your everyday needs.';
-document.getElementById('servicesTitle').textContent=kurdish?'خزمەتگوزارییەکان':'Explore Services';
-document.getElementById('search').placeholder=kurdish?'بگەڕێ بۆ خزمەتگوزاری...':'Search for a service...';
-document.getElementById('contact').textContent=kurdish?'پەیوەندی بکە':'Contact NEXO';
-document.documentElement.dir=kurdish?'rtl':'ltr';
 }
 </script>
+
 </body>
 </html>
