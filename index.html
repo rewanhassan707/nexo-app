@@ -2,287 +2,308 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEXO | Services Near You</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXO - Find Trusted Services</title>
 
-<style>
-* {
-  box-sizing: border-box;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-body {
-  margin: 0;
-  background: #101114;
-  color: white;
-  font-family: Arial, sans-serif;
-}
+    body {
+      background: #111216;
+      color: #f2f2f2;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+    }
 
-header {
-  padding: 25px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
+    header {
+      padding: 22px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #303138;
+    }
 
-.logo {
-  font-size: 30px;
-  font-weight: 900;
-  letter-spacing: 4px;
-  color: #d6d6d6;
-}
+    .logo {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #d6d6d6;
+    }
 
-.lang {
-  background: #25262b;
-  color: white;
-  border: 1px solid #555;
-  padding: 10px 15px;
-  border-radius: 9px;
-  cursor: pointer;
-}
+    .lang {
+      background: #25262b;
+      color: white;
+      border: 1px solid #555;
+      padding: 10px;
+      border-radius: 9px;
+      font-size: 14px;
+    }
 
-main {
-  padding: 20px;
-  max-width: 850px;
-  margin: auto;
-}
+    main {
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
 
-.hero {
-  padding: 28px 22px;
-  border: 1px solid #41434a;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #292b31, #111216);
-}
+    .hero {
+      padding: 35px 22px;
+      border: 1px solid #41434a;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #24252b, #15161a);
+      text-align: center;
+      margin-bottom: 30px;
+    }
 
-.hero h1 {
-  font-size: 34px;
-  margin: 0 0 12px;
-}
+    .hero h1 {
+      font-size: 29px;
+      margin-bottom: 14px;
+    }
 
-.hero p {
-  color: #b7b8bd;
-  line-height: 1.6;
-}
+    .hero p {
+      color: #b8b8b8;
+      line-height: 1.7;
+      margin-bottom: 22px;
+    }
 
-.search {
-  width: 100%;
-  padding: 16px;
-  border-radius: 12px;
-  border: 1px solid #555;
-  background: #222329;
-  color: white;
-  margin: 22px 0;
-  font-size: 16px;
-}
+    .search {
+      width: 100%;
+      padding: 15px;
+      border-radius: 10px;
+      border: 1px solid #555;
+      background: #202127;
+      color: white;
+      font-size: 16px;
+      outline: none;
+    }
 
-h2 {
-  font-size: 21px;
-  margin-top: 28px;
-}
+    h2 {
+      margin-bottom: 18px;
+      font-size: 23px;
+    }
 
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 13px;
-}
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
 
-.service {
-  background: #202126;
-  border: 1px solid #393a40;
-  padding: 20px 12px;
-  border-radius: 16px;
-}
+    .service {
+      background: #202127;
+      border: 1px solid #393b43;
+      border-radius: 14px;
+      padding: 20px 14px;
+      transition: 0.2s;
+    }
 
-.service span {
-  font-size: 30px;
-}
+    .service:hover {
+      border-color: #aaa;
+      transform: translateY(-3px);
+    }
 
-.service h3 {
-  font-size: 16px;
-  margin-bottom: 5px;
-}
+    .service span {
+      font-size: 30px;
+    }
 
-.service p {
-  font-size: 12px;
-  color: #aaa;
-}
+    .service h3 {
+      margin: 12px 0 7px;
+      font-size: 17px;
+    }
 
-.cta {
-  display: block;
-  text-align: center;
-  background: #d4d4d4;
-  color: #111;
-  padding: 16px;
-  border-radius: 12px;
-  text-decoration: none;
-  font-weight: bold;
-  margin-top: 25px;
-}
+    .service p {
+      color: #aaa;
+      font-size: 13px;
+      line-height: 1.5;
+    }
 
-footer {
-  text-align: center;
-  padding: 30px;
-  color: #777;
-  font-size: 12px;
-}
+    .cta {
+      display: block;
+      text-align: center;
+      margin-top: 28px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #d1d1d1;
+      color: #111;
+      text-decoration: none;
+      font-weight: bold;
+    }
 
-[dir="rtl"] body {
-  text-align: right;
-}
+    footer {
+      text-align: center;
+      padding: 25px 15px;
+      color: #777;
+      font-size: 13px;
+    }
 
-[dir="rtl"] .logo {
-  letter-spacing: 2px;
-}
+    @media (max-width: 420px) {
+      .hero h1 {
+        font-size: 23px;
+      }
 
-@media (max-width: 400px) {
-  .hero h1 {
-    font-size: 27px;
-  }
-}
-</style>
+      .grid {
+        gap: 10px;
+      }
+
+      .service {
+        padding: 16px 11px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<header>
-  <div class="logo">NEXO.</div>
-  <button class="lang" onclick="changeLang()">KU / EN</button>
-</header>
+  <header>
+    <div class="logo">NEXO</div>
 
-<main>
+    <button class="lang" onclick="changeLang()">
+      کوردی / English
+    </button>
+  </header>
 
-<section class="hero">
-  <h1 id="heading">Find trusted services near you.</h1>
-  <p id="description">Connect with skilled professionals for your everyday needs.</p>
-</section>
+  <main>
 
-<input
-  class="search"
-  id="search"
-  placeholder="Search for a service..."
-  oninput="searchServices()"
->
+    <section class="hero">
+      <h1 id="heading">Find trusted services near you.</h1>
 
-<h2 id="servicesTitle">Explore Services</h2>
+      <p id="description">
+        Connect with skilled professionals for your everyday needs.
+      </p>
 
-<div class="grid" id="serviceGrid">
+      <input
+        class="search"
+        id="search"
+        type="text"
+        placeholder="Search for a service..."
+        oninput="searchServices()"
+      >
+    </section>
 
-  <div class="service">
-    <span>⚡</span>
-    <h3>Electrician</h3>
-    <p>Electrical repairs</p>
-  </div>
+    <h2 id="servicesTitle">Explore Services</h2>
 
-  <div class="service">
-    <span>🔧</span>
-    <h3>Plumber</h3>
-    <p>Water & plumbing</p>
-  </div>
+    <div class="grid" id="serviceGrid">
 
-  <div class="service">
-    <span>❄️</span>
-    <h3>AC Repair</h3>
-    <p>Cooling & heating</p>
-  </div>
+      <div class="service">
+        <span>⚡</span>
+        <h3>Electrician</h3>
+        <p>Electrical repairs</p>
+      </div>
 
-  <div class="service">
-    <span>🚗</span>
-    <h3>Car Mechanic</h3>
-    <p>Car maintenance</p>
-  </div>
+      <div class="service">
+        <span>🔧</span>
+        <h3>Plumber</h3>
+        <p>Water & plumbing</p>
+      </div>
 
-  <div class="service">
-    <span>🧹</span>
-    <h3>Cleaning</h3>
-    <p>Home cleaning</p>
-  </div>
+      <div class="service">
+        <span>❄️</span>
+        <h3>AC Repair</h3>
+        <p>Cooling & heating</p>
+      </div>
 
-  <div class="service">
-    <span>🎨</span>
-    <h3>Painting</h3>
-    <p>Home painting</p>
-  </div>
+      <div class="service">
+        <span>🚗</span>
+        <h3>Car Mechanic</h3>
+        <p>Car maintenance</p>
+      </div>
 
-</div>
+      <div class="service">
+        <span>🧹</span>
+        <h3>Cleaning</h3>
+        <p>Home cleaning</p>
+      </div>
 
-<a class="cta" href="https://wa.me/" id="contact">
-  Contact NEXO
-</a>
+      <div class="service">
+        <span>🎨</span>
+        <h3>Painting</h3>
+        <p>Home painting</p>
+      </div>
 
-</main>
+    </div>
 
-<footer>© 2026 NEXO. All rights reserved.</footer>
+    <a class="cta" href="https://wa.me/" id="contact">
+      Contact NEXO
+    </a>
 
-<script>
-let kurdish = false;
+  </main>
 
-const kuServices = [
-  ['کارەباکار', 'چاککردنەوەی کارەبا'],
-  ['بۆری‌کار', 'چاککردنەوەی بۆری و ئاو'],
-  ['چاککردنی سپلیت', 'ساردکردنەوە و گەرمکردنەوە'],
-  ['میکانیکی ئۆتۆمبێل', 'چاککردنەوەی ئۆتۆمبێل'],
-  ['پاککردنەوە', 'پاککردنەوەی ماڵ'],
-  ['بۆیاخکاری', 'بۆیاخکردنی ماڵ']
-];
+  <footer>
+    © 2026 NEXO. All rights reserved.
+  </footer>
 
-const enServices = [
-  ['Electrician', 'Electrical repairs'],
-  ['Plumber', 'Water & plumbing'],
-  ['AC Repair', 'Cooling & heating'],
-  ['Car Mechanic', 'Car maintenance'],
-  ['Cleaning', 'Home cleaning'],
-  ['Painting', 'Home painting']
-];
+  <script>
+    let kurdish = false;
 
-function changeLang() {
-  kurdish = !kurdish;
+    const kuServices = [
+      ['کارەباکار', 'چاککردنەوەی کارەبا'],
+      ['بۆری‌کار', 'چاککردنەوەی بۆری و ئاو'],
+      ['چاککردنی سپلیت', 'ساردکردنەوە و گەرمکردنەوە'],
+      ['میکانیکی ئۆتۆمبێل', 'چاککردنەوەی ئۆتۆمبێل'],
+      ['پاککردنەوە', 'پاککردنەوەی ماڵ'],
+      ['بۆیاخکاری', 'بۆیاخکردنی ماڵ']
+    ];
 
-  document.documentElement.lang = kurdish ? 'ku' : 'en';
-  document.documentElement.dir = kurdish ? 'rtl' : 'ltr';
+    const enServices = [
+      ['Electrician', 'Electrical repairs'],
+      ['Plumber', 'Water & plumbing'],
+      ['AC Repair', 'Cooling & heating'],
+      ['Car Mechanic', 'Car maintenance'],
+      ['Cleaning', 'Home cleaning'],
+      ['Painting', 'Home painting']
+    ];
 
-  document.getElementById('heading').textContent =
-    kurdish
-      ? 'خزمەتگوزارییە باوەڕپێکراوەکان بدۆزەرەوە'
-      : 'Find trusted services near you.';
+    function changeLang() {
+      kurdish = !kurdish;
 
-  document.getElementById('description').textContent =
-    kurdish
-      ? 'بە ئاسانی پەیوەندی بە پسپۆڕانەوە بکە.'
-      : 'Connect with skilled professionals for your everyday needs.';
+      document.documentElement.lang = kurdish ? 'ku' : 'en';
+      document.documentElement.dir = kurdish ? 'rtl' : 'ltr';
 
-  document.getElementById('servicesTitle').textContent =
-    kurdish ? 'خزمەتگوزارییەکان' : 'Explore Services';
+      document.getElementById('heading').textContent =
+        kurdish
+          ? 'خزمەتگوزارییە باوەڕپێکراوەکان بدۆزەرەوە'
+          : 'Find trusted services near you.';
 
-  document.getElementById('search').placeholder =
-    kurdish ? 'بگەڕێ بۆ خزمەتگوزاری...' : 'Search for a service...';
+      document.getElementById('description').textContent =
+        kurdish
+          ? 'بە ئاسانی پەیوەندی بە پسپۆڕانەوە بکە.'
+          : 'Connect with skilled professionals for your everyday needs.';
 
-  document.getElementById('contact').textContent =
-    kurdish ? 'پەیوەندی بکە بە NEXO' : 'Contact NEXO';
+      document.getElementById('servicesTitle').textContent =
+        kurdish ? 'خزمەتگوزارییەکان' : 'Explore Services';
 
-  const services = document.querySelectorAll('.service');
-  const names = kurdish ? kuServices : enServices;
+      document.getElementById('search').placeholder =
+        kurdish ? 'بگەڕێ بۆ خزمەتگوزاری...' : 'Search for a service...';
 
-  services.forEach((service, i) => {
-    service.querySelector('h3').textContent = names[i][0];
-    service.querySelector('p').textContent = names[i][1];
-  });
+      document.getElementById('contact').textContent =
+        kurdish ? 'پەیوەندی بکە بە NEXO' : 'Contact NEXO';
 
-  searchServices();
-}
+      const services = document.querySelectorAll('#serviceGrid .service');
+      const names = kurdish ? kuServices : enServices;
 
-function searchServices() {
-  const query = document.getElementById('search').value
-    .trim()
-    .toLowerCase();
+      services.forEach((service, i) => {
+        if (names[i]) {
+          service.querySelector('h3').textContent = names[i][0];
+          service.querySelector('p').textContent = names[i][1];
+        }
+      });
 
-  const services = document.querySelectorAll('.service');
+      searchServices();
+    }
 
-  services.forEach(service => {
-    const content = service.textContent.toLowerCase();
-    service.style.display = content.includes(query) ? '' : 'none';
-  });
-}
-</script>
+    function searchServices() {
+      const query = document.getElementById('search').value.trim().toLowerCase();
+      const services = document.querySelectorAll('#serviceGrid .service');
+
+      services.forEach(service => {
+        const content = service.textContent.toLowerCase();
+        service.style.display = content.includes(query) ? '' : 'none';
+      });
+    }
+  </script>
 
 </body>
 </html>
