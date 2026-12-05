@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NEXO | Your Services</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101114;color:#f5f5f5;font-family:Arial,sans-serif}
@@ -20,8 +21,27 @@ main{max-width:1050px;margin:auto;padding:22px}
 .card{background:#191a1f;border:1px solid #34363d;border-radius:14px;padding:19px;margin:14px 0}
 h2,h3{margin-top:0}
 .muted{color:#aaa;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
-.category{background:#1d1f24;border:1px solid #373941;border-radius:12px;padding:17px;text-align:center;cursor:pointer}
+
+/* NEXO categories: 2 columns on mobile */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  width:100%;
+}
+.category{
+  background:#1d1f24;
+  border:1px solid #373941;
+  border-radius:12px;
+  padding:17px 8px;
+  min-height:105px;
+  text-align:center;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
 .category:hover{border-color:#ddd}
 .category span{font-size:28px;display:block;margin-bottom:9px}
 .hidden{display:none!important}
@@ -31,10 +51,14 @@ a{color:#ddd}
 #message{padding:12px;border-radius:8px;margin:12px 0;background:#25272d;display:none}
 .service{border-bottom:1px solid #36383e;padding:13px 0}
 footer{text-align:center;color:#777;padding:30px}
+
+@media(min-width:700px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 </head>
-<body>
 
+<body>
 <header>
 <div class="logo">NEXO</div>
 <div class="row" style="flex:0;align-items:center">
@@ -49,25 +73,33 @@ footer{text-align:center;color:#777;padding:30px}
 
 <section id="auth" class="card">
 <h2 id="authTitle">Login</h2>
+
 <div id="signupFields" class="hidden">
 <label>جۆری هەژمار</label>
 <select id="role">
 <option value="customer">کڕیار</option>
 <option value="company">کۆمپانیا</option>
 </select>
+
 <label>ناوی تەواو / ناوی کۆمپانیا</label>
 <input id="fullName" placeholder="ناو">
+
 <label>ژمارەی مۆبایل</label>
 <input id="phone" placeholder="07xxxxxxxxx">
 </div>
+
 <label>ئیمەیڵ</label>
 <input id="email" type="email" placeholder="Email">
+
 <label>وشەی نهێنی</label>
 <input id="password" type="password" placeholder="Password">
+
 <button id="authButton" onclick="submitAuth()">Login</button>
+
 <p id="switchText" class="muted">
 هەژمارت نییە؟ <a href="#" onclick="showAuth('signup')">Create Account</a>
 </p>
+
 <p><a href="#" onclick="showAuth('forgot')">Forgot Password?</a></p>
 </section>
 
@@ -100,6 +132,7 @@ footer{text-align:center;color:#777;padding:30px}
 <div class="card">
 <h2>بەشی کۆمپانیا</h2>
 <p class="muted">خزمەتگوزاری و کارمەندەکانت بەڕێوەببە.</p>
+
 <h3>زانیاری کۆمپانیا</h3>
 <input id="companyName" placeholder="ناوی کۆمپانیا">
 <input id="companyPhone" placeholder="ژمارەی تەلەفۆن">
@@ -144,10 +177,17 @@ const SUPABASE_KEY="sb_publishable_L_tO7wIsPTagxyB-h37EIw_YVxeAHYf";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const categories=[
-["⚡","کارەبا"],["🔧","ئاو و پایپ"],["🏗️","بیناسازی"],
-["❄️","کولێر و سپلیت"],["🧹","پاککردنەوە"],
-["🎨","بۆیەکاری"],["🚗","ئۆتۆمبێل"],["🪑","مۆبیلیات"],
-["📱","تەکنەلۆژیا"],["🏠","چاکسازی ماڵ"],["🌸","پێرفیوم و عەتر"]
+["⚡","کارەبا"],
+["🔧","ئاو و پایپ"],
+["🏗️","بیناسازی"],
+["❄️","کولێر و سپلیت"],
+["🧹","پاککردنەوە"],
+["🎨","بۆیەکاری"],
+["🚗","ئۆتۆمبێل"],
+["🪑","مۆبیلیات"],
+["📱","تەکنەلۆژیا"],
+["🏠","چاکسازی ماڵ"],
+["🌸","پێرفیوم و عەتر"]
 ];
 
 let currentUser=null;
@@ -202,6 +242,7 @@ function showProfile(){
 hideAll();
 $("profile").classList.remove("hidden");
 const isCompany=currentProfile?.role==="company";
+
 $("profileInfo").innerHTML=isCompany
 ? "<p>هەژماری کۆمپانیا</p><p>ناوی کۆمپانیا: "+safe(currentCompany?.name||currentProfile?.full_name)+"</p><p>ئیمەیڵ: "+safe(currentUser.email)+"</p><p>ژمارە: "+safe(currentProfile?.phone||"")+"</p>"
 : "<p>هەژماری کڕیار</p><p>ناو: "+safe(currentProfile?.full_name||"")+"</p><p>ئیمەیڵ: "+safe(currentUser.email)+"</p><p>ژمارە: "+safe(currentProfile?.phone||"")+"</p>";
@@ -307,6 +348,7 @@ currentCompany=newCo;
 
 async function loadCompany(){
 const {data}=await db.from("companies").select("*").eq("id",currentUser.id).maybeSingle();
+
 if(data){
 currentCompany=data;
 $("companyName").value=data.name||"";
@@ -478,7 +520,6 @@ $("resetBox").classList.remove("hidden");
 
 async function start(){
 setupCategories();
-
 const {data}=await db.auth.getSession();
 
 if(data.session){
