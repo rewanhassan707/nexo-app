@@ -305,5 +305,22 @@
     }
   </script>
 
+<!-- NEXO SUPABASE CONNECTION -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://tewifesodufwfhyithlv.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_L_tO7wIsPTagxyB-h37EIw_YVxeAHYf";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+console.log("NEXO Supabase connected");
+</script>
+
 </body>
 </html>
