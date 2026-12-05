@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
@@ -31,10 +29,10 @@ h2,h3{margin-top:0}
 a{color:#ddd}
 #message{padding:12px;border-radius:8px;margin:12px 0;background:#25272d;display:none}
 .service{border-bottom:1px solid #36383e;padding:13px 0}
+footer{text-align:center;color:#777;padding:30px}
 .profile-photo{width:116px;height:116px;border-radius:50%;object-fit:cover;border:2px solid #777;display:block;margin:10px auto 18px}
 .company-photo{border-radius:18px}
 label{display:block;margin-top:8px;color:#ddd}
-footer{text-align:center;color:#777;padding:30px}
 </style>
 </head>
 <body>
@@ -90,9 +88,15 @@ footer{text-align:center;color:#777;padding:30px}
 <h3>بەشەکانی NEXO</h3>
 <div id="categories" class="grid"></div>
 <div class="card">
-<h3>خزمەتگوزارییەکان</h3>
+<h3>کۆمپانیاکان</h3>
+<p class="muted">بەشێک هەڵبژێرە بۆ بینینی کۆمپانیاکانی ئەو بەشە.</p>
 <div id="serviceList">بارکردنی زانیاری...</div>
 </div>
+</section>
+
+<section id="companyDetail" class="card hidden">
+<button class="secondary" onclick="backToCompanies()">← گەڕانەوە بۆ کۆمپانیاکان</button>
+<div id="companyDetailContent"></div>
 </section>
 
 <section id="companyPanel" class="hidden">
@@ -101,6 +105,8 @@ footer{text-align:center;color:#777;padding:30px}
 <p class="muted">خزمەتگوزاری و کارمەندەکانت بەڕێوەببە.</p>
 <h3>زانیاری کۆمپانیا</h3>
 <input id="companyName" placeholder="ناوی کۆمپانیا">
+<label>بەشی سەرەکی کۆمپانیا</label>
+<select id="companyCategory"></select>
 <input id="companyPhone" placeholder="ژمارەی تەلەفۆن">
 <input id="companyAddress" placeholder="ناونیشان">
 <textarea id="companyDescription" placeholder="دەربارەی کۆمپانیا"></textarea>
@@ -130,29 +136,22 @@ footer{text-align:center;color:#777;padding:30px}
 <section id="profile" class="card hidden">
 <h2>👤 Profile</h2>
 <div id="profileInfo"></div>
-
 <div class="card">
 <h3>گۆڕینی زانیاری</h3>
 <img id="profileImage" class="profile-photo hidden" alt="Profile image">
 <label id="imageLabel">وێنەی پرۆفایل</label>
 <input id="profileImageFile" type="file" accept="image/*">
-
 <label>ناو</label>
 <input id="editName" placeholder="ناو">
-
 <label>ژمارەی مۆبایل</label>
 <input id="editPhone" placeholder="ژمارەی مۆبایل">
-
 <label>ئیمەیڵ</label>
 <input id="editEmail" type="email" placeholder="ئیمەیڵ">
-
 <label>وشەی نهێنی نوێ (ئەگەر دەتەوێت بیگۆڕیت)</label>
 <input id="editPassword" type="password" placeholder="لانیکەم ٦ پیت">
-
 <button onclick="saveProfile()">پاشەکەوتکردنی گۆڕانکارییەکان</button>
-<p class="muted">ئەگەر ئیمەیڵ بگۆڕیت، پێویستە ئیمەیڵی نوێ پشتڕاست بکەیتەوە.</p>
+<p class="muted">ئەگەر ئیمەیڵ بگۆڕیت، پێویستە ئیمەیڵی نوێ پشتڕاست بکەرەوە.</p>
 </div>
-
 <button class="secondary" onclick="showHome()">گەڕانەوە</button>
 <button class="danger" onclick="logout()">Logout</button>
 </section>
@@ -183,6 +182,7 @@ let currentUser=null;
 let currentProfile=null;
 let currentCompany=null;
 let allServices=[];
+let allCompanies=[];
 let authMode="login";
 
 const $=id=>document.getElementById(id);
@@ -194,7 +194,7 @@ window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function hideAll(){
-["auth","home","profile","companyPanel","resetBox"].forEach(x=>$(x).classList.add("hidden"));
+["auth","home","profile","companyPanel","companyDetail","resetBox"].forEach(x=>$(x).classList.add("hidden"));
 }
 
 function showAuth(mode){
@@ -224,19 +224,16 @@ loadServices();
 }
 
 function safe(v){
-return String(v??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
+return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
 async function showProfile(){
 if(!currentUser)return;
-
 hideAll();
 $("profile").classList.remove("hidden");
 
 const isCompany=currentProfile?.role==="company";
-const name=isCompany?(currentCompany?.name||currentProfile?.full_name):currentProfile?.full_name;
+const name=isCompany?(currentCompany?.name||currentProfile?.full_name):(currentProfile?.full_name);
 
 $("profileInfo").innerHTML=isCompany
 ? "<p>هەژماری کۆمپانیا</p><p>ناوی کۆمپانیا: "+safe(name)+"</p><p>ئیمەیڵ: "+safe(currentUser.email)+"</p><p>ژمارە: "+safe(currentProfile?.phone||"")+"</p>"
@@ -246,15 +243,12 @@ $("editName").value=name||"";
 $("editPhone").value=currentProfile?.phone||currentCompany?.phone||"";
 $("editEmail").value=currentUser.email||"";
 $("editPassword").value="";
-
 $("imageLabel").textContent=isCompany?"لۆگۆی کۆمپانیا":"وێنەی پرۆفایل";
 $("profileImageFile").value="";
 
 const imageUrl=isCompany?currentCompany?.logo_url:currentProfile?.avatar_url;
-
 $("profileImage").classList.toggle("hidden",!imageUrl);
 $("profileImage").classList.toggle("company-photo",isCompany);
-
 if(imageUrl)$("profileImage").src=imageUrl;
 }
 
@@ -277,11 +271,7 @@ return;
 }
 
 const isCompany=currentProfile?.role==="company";
-
-const profileUpdate=await db.from("profiles").update({
-full_name:name,
-phone
-}).eq("id",currentUser.id);
+const profileUpdate=await db.from("profiles").update({full_name:name,phone}).eq("id",currentUser.id);
 
 if(profileUpdate.error){
 msg("کێشە لە گۆڕینی زانیاری: "+profileUpdate.error.message);
@@ -289,11 +279,7 @@ return;
 }
 
 if(isCompany){
-const companyUpdate=await db.from("companies").update({
-name,
-phone
-}).eq("id",currentUser.id);
-
+const companyUpdate=await db.from("companies").update({name,phone}).eq("id",currentUser.id);
 if(companyUpdate.error){
 msg("کێشە لە گۆڕینی زانیاری کۆمپانیا: "+companyUpdate.error.message);
 return;
@@ -310,11 +296,7 @@ return;
 
 const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
 const path=currentUser.id+"/"+Date.now()+"."+ext;
-
-const upload=await db.storage.from("nexo-profile-images").upload(path,file,{
-upsert:true,
-contentType:file.type
-});
+const upload=await db.storage.from("nexo-profile-images").upload(path,file,{upsert:true,contentType:file.type});
 
 if(upload.error){
 msg("وێنە بارنەکرا: "+upload.error.message);
@@ -351,30 +333,24 @@ return;
 }
 
 await prepareProfile();
-
-msg(email!==currentUser.email
-?"گۆڕینی ئیمەیڵ داواکرا؛ ئیمەیڵە نوێیەکەت پشتڕاست بکەرەوە."
-:"گۆڕانکارییەکان پاشەکەوت کران.");
-
+msg(email!==currentUser.email?"گۆڕینی ئیمەیڵ داواکرا؛ ئیمەیڵە نوێیەکەت پشتڕاست بکەرەوە.":"گۆڕانکارییەکان پاشەکەوت کران.");
 showProfile();
 }
 
 function setupCategories(){
-$("categories").innerHTML=categories.map(c=>
-`<div class="category" onclick="chooseCategory('${c[1]}')"><span>${c[0]}</span>${c[1]}</div>`
-).join("");
+$("categories").innerHTML=categories.map(c=>`<div class="category" onclick="chooseCategory('${c[1]}')"><span>${c[0]}</span>${c[1]}</div>`).join("");
 
-const opts='<option value="">هەموو بەشەکان</option>'+categories.map(c=>
-`<option value="${c[1]}">${c[1]}</option>`
-).join("");
+const opts='<option value="">هەموو بەشەکان</option>'+categories.map(c=>`<option value="${c[1]}">${c[1]}</option>`).join("");
 
 $("categoryFilter").innerHTML=opts;
 $("serviceCategory").innerHTML=opts;
+$("companyCategory").innerHTML=opts;
 }
 
 function chooseCategory(c){
 $("categoryFilter").value=c;
 renderServices();
+document.getElementById("serviceList").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 async function submitAuth(){
@@ -387,10 +363,7 @@ return;
 }
 
 if(authMode==="forgot"){
-const {error}=await db.auth.resetPasswordForEmail(email,{
-redirectTo:location.origin+location.pathname
-});
-
+const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
 msg(error?error.message:"ئەگەر ئیمەیڵەکە تۆمارکرابێت، لینکی گۆڕینی وشەی نهێنی بۆی نێردرا.");
 return;
 }
@@ -452,10 +425,7 @@ const role=currentUser.user_metadata?.role||"customer";
 const full_name=currentUser.user_metadata?.full_name||"";
 const phone=currentUser.user_metadata?.phone||"";
 
-let {data:profile,error}=await db.from("profiles")
-.select("*")
-.eq("id",currentUser.id)
-.maybeSingle();
+let {data:profile,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
 
 if(error){
 msg("کێشە لە خوێندنەوەی زانیاری هەژمار: "+error.message);
@@ -463,12 +433,7 @@ return;
 }
 
 if(!profile){
-const inserted=await db.from("profiles").insert({
-id:currentUser.id,
-role,
-full_name,
-phone
-}).select().single();
+const inserted=await db.from("profiles").insert({id:currentUser.id,role,full_name,phone}).select().single();
 
 if(inserted.error){
 msg("زانیاری هەژمار دروست نەکرا: "+inserted.error.message);
@@ -481,10 +446,7 @@ profile=inserted.data;
 currentProfile=profile;
 
 if(currentProfile.role==="company"){
-const {data:co,error:coError}=await db.from("companies")
-.select("*")
-.eq("id",currentUser.id)
-.maybeSingle();
+const {data:co,error:coError}=await db.from("companies").select("*").eq("id",currentUser.id).maybeSingle();
 
 if(coError){
 msg("کێشە لە زانیاری کۆمپانیا: "+coError.message);
@@ -494,12 +456,7 @@ return;
 currentCompany=co;
 
 if(!co){
-const {data:newCo,error:coErr}=await db.from("companies").insert({
-id:currentUser.id,
-name:full_name,
-phone,
-status:"pending"
-}).select().single();
+const {data:newCo,error:coErr}=await db.from("companies").insert({id:currentUser.id,name:full_name,phone,status:"pending"}).select().single();
 
 if(coErr){
 msg("کۆمپانیا دروست نەکرا: "+coErr.message);
@@ -507,8 +464,6 @@ return;
 }
 
 currentCompany=newCo;
-}else{
-currentCompany=co;
 }
 }else{
 currentCompany=null;
@@ -516,10 +471,7 @@ currentCompany=null;
 }
 
 async function loadCompany(){
-const {data,error}=await db.from("companies")
-.select("*")
-.eq("id",currentUser.id)
-.maybeSingle();
+const {data,error}=await db.from("companies").select("*").eq("id",currentUser.id).maybeSingle();
 
 if(error){
 msg(error.message);
@@ -529,6 +481,7 @@ return;
 if(data){
 currentCompany=data;
 $("companyName").value=data.name||"";
+$("companyCategory").value=data.category||"";
 $("companyPhone").value=data.phone||"";
 $("companyAddress").value=data.address||"";
 $("companyDescription").value=data.description||"";
@@ -538,14 +491,18 @@ $("companyDescription").value=data.description||"";
 async function saveCompany(){
 const values={
 name:$("companyName").value.trim(),
+category:$("companyCategory").value,
 phone:$("companyPhone").value.trim(),
 address:$("companyAddress").value.trim(),
 description:$("companyDescription").value.trim()
 };
 
-const {error}=await db.from("companies")
-.update(values)
-.eq("id",currentUser.id);
+if(!values.name||!values.category){
+msg("ناوی کۆمپانیا و بەشی سەرەکی هەڵبژێرە.");
+return;
+}
+
+const {error}=await db.from("companies").update(values).eq("id",currentUser.id);
 
 if(error){
 msg(error.message);
@@ -554,6 +511,7 @@ return;
 
 msg("زانیاری کۆمپانیا پاشەکەوت کرا.");
 loadCompany();
+loadServices();
 }
 
 async function addService(){
@@ -616,83 +574,134 @@ loadMyEmployees();
 }
 
 async function loadMyServices(){
-const {data,error}=await db.from("services")
-.select("*")
-.eq("company_id",currentUser.id);
+const {data,error}=await db.from("services").select("*").eq("company_id",currentUser.id);
 
 if(error){
 $("myServices").textContent=error.message;
 return;
 }
 
-$("myServices").innerHTML=(data||[]).map(s=>
-`<div class="service"><b>${safe(s.title)}</b> — ${safe(s.category)}<br>${safe(s.description)}<br>${Number(s.price||0).toLocaleString()} IQD</div>`
-).join("")||'<p class="muted">هێشتا خزمەتگوزاری زیاد نەکراوە.</p>';
+$("myServices").innerHTML=(data||[]).map(s=>`
+<div class="service">
+<b>${safe(s.title)}</b> — ${safe(s.category)}<br>
+${safe(s.description)}<br>
+${Number(s.price||0).toLocaleString()} IQD
+</div>
+`).join("")||'<p class="muted">هێشتا خزمەتگوزاری زیاد نەکراوە.</p>';
 }
 
 async function loadMyEmployees(){
-const {data,error}=await db.from("company_employees")
-.select("*")
-.eq("company_id",currentUser.id);
+const {data,error}=await db.from("company_employees").select("*").eq("company_id",currentUser.id);
 
 if(error){
 $("myEmployees").textContent=error.message;
 return;
 }
 
-$("myEmployees").innerHTML=(data||[]).map(e=>
-`<div class="service"><b>${safe(e.name)}</b><br>${safe(e.job_title)} — ${safe(e.phone)}</div>`
-).join("")||'<p class="muted">هێشتا کارمەند زیاد نەکراوە.</p>';
+$("myEmployees").innerHTML=(data||[]).map(e=>`
+<div class="service">
+<b>${safe(e.name)}</b><br>
+${safe(e.job_title)} — ${safe(e.phone)}
+</div>
+`).join("")||'<p class="muted">هێشتا کارمەند زیاد نەکراوە.</p>';
 }
 
 async function loadServices(){
-const {data,error}=await db.from("services").select("*");
+const [companyResult,serviceResult]=await Promise.all([
+db.from("companies").select("id,name,category,phone,address,description,logo_url,status").eq("status","approved"),
+db.from("services").select("*")
+]);
 
-if(error){
-$("serviceList").textContent=error.message;
+if(companyResult.error){
+$("serviceList").textContent=companyResult.error.message;
 return;
 }
 
-const ids=[...new Set((data||[]).map(s=>s.company_id))];
-let companies=[];
-
-if(ids.length){
-const result=await db.from("companies")
-.select("id,name,phone,address,status")
-.in("id",ids);
-
-companies=result.data||[];
+if(serviceResult.error){
+$("serviceList").textContent=serviceResult.error.message;
+return;
 }
 
-allServices=(data||[])
-.map(s=>({...s,company:companies.find(c=>c.id===s.company_id)}))
-.filter(s=>s.company?.status==="approved");
-
+allCompanies=companyResult.data||[];
+allServices=serviceResult.data||[];
 renderServices();
 }
 
 function renderServices(){
-const q=$("search").value.toLowerCase();
+const q=$("search").value.toLowerCase().trim();
 const cat=$("categoryFilter").value;
 
-const filtered=allServices.filter(s=>
-(!cat||s.category===cat)&&(
-(s.title||"").toLowerCase().includes(q)||
-(s.description||"").toLowerCase().includes(q)||
-(s.category||"").toLowerCase().includes(q)||
-(s.company?.name||"").toLowerCase().includes(q)
-));
+const filtered=allCompanies.filter(c=>
+(!cat||c.category===cat)&&
+(
+(c.name||"").toLowerCase().includes(q)||
+(c.description||"").toLowerCase().includes(q)||
+(c.category||"").toLowerCase().includes(q)||
+(c.address||"").toLowerCase().includes(q)
+)
+);
 
-$("serviceList").innerHTML=filtered.map(s=>
-`<div class="service">
-<h3>${safe(s.title)}</h3>
-<p class="muted">${safe(s.category)} · ${safe(s.company?.name||"کۆمپانیا")}</p>
-<p>${safe(s.description)}</p>
-<b>${Number(s.price||0).toLocaleString()} IQD</b>
-<p>${safe(s.company?.address||"")}</p>
-${s.company?.phone?`<a href="https://wa.me/${String(s.company.phone).replace(/\D/g,"")}" target="_blank">پەیوەندی لە WhatsApp</a>`:""}
-</div>`
-).join("")||'<p class="muted">هیچ خزمەتگوزارییەک نەدۆزرایەوە.</p>';
+$("serviceList").innerHTML=filtered.map(c=>`
+<div class="service row" style="align-items:center">
+<div style="flex:0 0 76px">
+${c.logo_url
+?`<img src="${safe(c.logo_url)}" alt="لۆگۆ" style="width:68px;height:68px;object-fit:cover;border-radius:12px">`
+:`<div style="width:68px;height:68px;border-radius:12px;background:#292b31;display:grid;place-items:center;font-size:25px">🏢</div>`
+}
+</div>
+<div>
+<h3>${safe(c.name)}</h3>
+<p class="muted">${safe(c.category||"بەش دیاری نەکراوە")} · ${safe(c.address||"")}</p>
+<button onclick="openCompany('${c.id}')">بینینی پەڕەی کۆمپانیا</button>
+</div>
+</div>
+`).join("")||'<p class="muted">هیچ کۆمپانیایەک لەم بەشەدا نییە. دڵنیابە کۆمپانیا بەشی سەرەکی هەڵبژاردووە و پەسەندکراوە.</p>';
+}
+
+async function openCompany(id){
+const company=allCompanies.find(c=>c.id===id);
+if(!company)return;
+
+hideAll();
+$("home").classList.remove("hidden");
+$("companyDetail").classList.remove("hidden");
+
+const services=allServices.filter(s=>s.company_id===id);
+const wa=String(company.phone||"").replace(/\D/g,"");
+
+$("companyDetailContent").innerHTML=`
+<div style="text-align:center;padding:18px">
+${company.logo_url
+?`<img src="${safe(company.logo_url)}" alt="لۆگۆی کۆمپانیا" style="width:120px;height:120px;object-fit:cover;border-radius:20px">`
+:`<div style="font-size:55px">🏢</div>`
+}
+<h2>${safe(company.name)}</h2>
+<p class="muted">${safe(company.category||"")}</p>
+<p>${safe(company.description||"")}</p>
+<p>${safe(company.address||"")}</p>
+${company.phone
+?`<p>📞 ${safe(company.phone)}</p><a href="https://wa.me/${wa}" target="_blank" rel="noopener">پەیوەندی لە WhatsApp</a>`
+:""
+}
+</div>
+<hr>
+<h3>خزمەتگوزارییەکان و نرخەکان</h3>
+${services.map(s=>`
+<div class="service">
+<b>${safe(s.title)}</b>
+<p>${safe(s.description||"")}</p>
+<b>${Number(s.price||0).toLocaleString()} دینار</b>
+</div>
+`).join("")||'<p class="muted">ئەم کۆمپانیایە هێشتا خزمەتگوزاری تۆمارنەکردووە.</p>'}
+`;
+
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function backToCompanies(){
+$("companyDetail").classList.add("hidden");
+$("home").classList.remove("hidden");
+renderServices();
 }
 
 async function changePassword(){
@@ -726,11 +735,9 @@ showAuth("login");
 
 async function logout(){
 await db.auth.signOut();
-
 currentUser=null;
 currentProfile=null;
 currentCompany=null;
-
 hideAll();
 
 $("loginNav").classList.remove("hidden");
