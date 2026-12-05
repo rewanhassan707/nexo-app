@@ -1,451 +1,329 @@
 
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ku" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NEXO - Find Trusted Services</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXO - Service Marketplace</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background: #111216;
-      color: #f2f2f2;
-      font-family: Arial, sans-serif;
-      min-height: 100vh;
-    }
-
-    header {
-      padding: 22px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #303138;
-    }
-
-    .logo {
-      font-size: 30px;
-      font-weight: 900;
-      letter-spacing: 4px;
-      color: #d6d6d6;
-    }
-
-    .lang {
-      background: #25262b;
-      color: white;
-      border: 1px solid #555;
-      padding: 10px;
-      border-radius: 9px;
-      font-size: 14px;
-    }
-
-    main {
-      padding: 20px;
-      max-width: 900px;
-      margin: auto;
-    }
-
-    .hero {
-      padding: 35px 22px;
-      border: 1px solid #41434a;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #24252b, #15161a);
-      text-align: center;
-      margin-bottom: 30px;
-    }
-
-    .hero h1 {
-      font-size: 29px;
-      margin-bottom: 14px;
-    }
-
-    .hero p {
-      color: #b8b8b8;
-      line-height: 1.7;
-      margin-bottom: 22px;
-    }
-
-    .search {
-      width: 100%;
-      padding: 15px;
-      border-radius: 10px;
-      border: 1px solid #555;
-      background: #202127;
-      color: white;
-      font-size: 16px;
-      outline: none;
-    }
-
-    h2 {
-      margin-bottom: 18px;
-      font-size: 23px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-
-    .service {
-      background: #202127;
-      border: 1px solid #393b43;
-      border-radius: 14px;
-      padding: 20px 14px;
-      transition: 0.2s;
-    }
-
-    .service:hover {
-      border-color: #aaa;
-      transform: translateY(-3px);
-    }
-
-    .service span {
-      font-size: 30px;
-    }
-
-    .service h3 {
-      margin: 12px 0 7px;
-      font-size: 17px;
-    }
-
-    .service p {
-      color: #aaa;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .cta {
-      display: block;
-      text-align: center;
-      margin-top: 28px;
-      padding: 16px;
-      border-radius: 12px;
-      background: #d1d1d1;
-      color: #111;
-      text-decoration: none;
-      font-weight: bold;
-    }
-
-    footer {
-      text-align: center;
-      padding: 25px 15px;
-      color: #777;
-      font-size: 13px;
-    }
-
-    @media (max-width: 420px) {
-      .hero h1 {
-        font-size: 23px;
-      }
-
-      .grid {
-        gap: 10px;
-      }
-
-      .service {
-        padding: 16px 11px;
-      }
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101114;color:#f5f5f5;font-family:Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#191a1f;border-bottom:1px solid #393a40;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:29px;font-weight:900;letter-spacing:4px;color:#ddd}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,select,input{font:inherit}
+select{background:#292a30;color:white;border:1px solid #555;padding:10px;border-radius:8px}
+button{border:0;padding:11px 15px;border-radius:8px;font-weight:bold;cursor:pointer}
+.primary{background:#ddd;color:#111}
+.secondary{background:#303137;color:white;border:1px solid #555}
+main{max-width:1100px;margin:auto;padding:22px}
+.hero{background:linear-gradient(135deg,#25262c,#15161a);border:1px solid #444;border-radius:16px;padding:35px 22px;margin-bottom:22px}
+.hero h1{font-size:32px;margin:0 0 12px}
+.hero p{color:#bbb;line-height:1.8}
+.search{width:100%;padding:15px;background:#202126;border:1px solid #555;border-radius:10px;color:white;margin:12px 0 25px}
+h2{font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.service{background:#1c1d22;border:1px solid #383940;border-radius:13px;padding:22px 12px;text-align:center}
+.service span{font-size:32px}
+.service h3{margin:12px 0 6px}
+.service p{font-size:13px;color:#aaa}
+#authPanel{display:none;background:#1c1d22;border:1px solid #555;border-radius:14px;padding:22px;margin:20px 0}
+#authPanel input,#authPanel select{display:block;width:100%;margin:10px 0;padding:13px;background:#111216;border:1px solid #555;border-radius:8px;color:white}
+#authPanel button{margin:8px 5px 0 0}
+.auth-title{font-size:22px;font-weight:bold}
+.small{font-size:13px;color:#aaa;line-height:1.7}
+#message{margin-top:12px;line-height:1.7;color:#ddd}
+footer{text-align:center;padding:30px;color:#888;border-top:1px solid #333;margin-top:35px}
+[dir="ltr"] .hero,[dir="ltr"] #authPanel{text-align:left}
+@media(max-width:600px){
+ header{align-items:flex-start}
+ .controls{width:100%}
+ .controls button{flex:1}
+ .hero h1{font-size:26px}
+ main{padding:15px}
+}
+</style>
 </head>
 
 <body>
 
-  <header>
-    <div class="logo">NEXO</div>
+<header>
+  <div class="logo">NEXO</div>
+  <div class="controls">
+    <select id="language" onchange="changeLanguage(this.value)">
+      <option value="ku">کوردی</option>
+      <option value="en">English</option>
+      <option value="ar">العربية</option>
+    </select>
+    <button class="secondary" onclick="showAuth('login')" data-t="login">چوونەژوورەوە</button>
+    <button class="primary" onclick="showAuth('signup')" data-t="signup">دروستکردنی هەژمار</button>
+  </div>
+</header>
 
-    <button class="lang" onclick="changeLang()">
-      کوردی / English
-    </button>
-  </header>
+<main>
+  <section class="hero">
+    <h1 data-t="welcome">بەخێربێیت بۆ NEXO</h1>
+    <p data-t="intro">باشترین خزمەتگوزارییەکان لە شوێنێکی یەکگرتوودا بدۆزەرەوە. بە ئاسانی کۆمپانیا و خزمەتگوزارییەکان بدۆزەرەوە و پەیوەندییان پێوە بکە.</p>
+    <button class="primary" onclick="showAuth('signup')" data-t="join">ئێستا بەشداربە</button>
+  </section>
 
-  <main>
+  <section id="authPanel">
+    <div class="auth-title" id="authTitle">دروستکردنی هەژمار</div>
+    <p class="small" data-t="authInfo">هەژمارێک دروست بکە یان بچۆ ژوورەوە.</p>
 
-    <section class="hero">
-      <h1 id="heading">Find trusted services near you.</h1>
-
-      <p id="description">
-        Connect with skilled professionals for your everyday needs.
-      </p>
-
-      <input
-        class="search"
-        id="search"
-        type="text"
-        placeholder="Search for a service..."
-        oninput="searchServices()"
-      >
-    </section>
-
-    <h2 id="servicesTitle">Explore Services</h2>
-
-    <div class="grid" id="serviceGrid">
-
-      <div class="service">
-        <span>⚡</span>
-        <h3>Electrician</h3>
-        <p>Electrical repairs</p>
-      </div>
-
-      <div class="service">
-        <span>🔧</span>
-        <h3>Plumber</h3>
-        <p>Water & plumbing</p>
-      </div>
-
-      <div class="service">
-        <span>❄️</span>
-        <h3>AC Repair</h3>
-        <p>Cooling & heating</p>
-      </div>
-
-      <div class="service">
-        <span>🚗</span>
-        <h3>Car Mechanic</h3>
-        <p>Car maintenance</p>
-      </div>
-
-      <div class="service">
-        <span>🧹</span>
-        <h3>Cleaning</h3>
-        <p>Home cleaning</p>
-      </div>
-
-      <div class="service">
-        <span>🎨</span>
-        <h3>Painting</h3>
-        <p>Home painting</p>
-      </div>
-
+    <div id="signupFields">
+      <select id="role">
+        <option value="customer" data-t="customer">کڕیار</option>
+        <option value="company" data-t="company">کۆمپانیا</option>
+      </select>
+      <input id="fullName" placeholder="ناوی تەواو">
+      <input id="phone" placeholder="ژمارەی مۆبایل">
+      <input id="companyName" placeholder="ناوی کۆمپانیا (تەنها بۆ کۆمپانیا)">
+      <input id="companyAddress" placeholder="ناونیشانی کۆمپانیا">
     </div>
 
-    <a class="cta" href="https://wa.me/" id="contact">
-      Contact NEXO
-    </a>
+    <input id="email" type="email" placeholder="Email">
+    <input id="password" type="password" placeholder="Password">
 
-  </main>
+    <button class="primary" id="submitAuth" onclick="submitAuth()">دروستکردنی هەژمار</button>
+    <button class="secondary" onclick="closeAuth()" data-t="close">داخستن</button>
+    <div id="message"></div>
+  </section>
 
-  <footer>
-    © 2026 NEXO. All rights reserved.
-  </footer>
+  <h2 data-t="servicesTitle">خزمەتگوزارییەکان</h2>
+  <input class="search" id="search" placeholder="گەڕان بۆ خزمەتگوزاری..." oninput="filterServices()">
 
-  <script>
-    let kurdish = false;
+  <div class="grid" id="serviceGrid">
+    <div class="service" data-search="electrician">
+      <span>⚡</span><h3 data-t="electrician">کارەباچی</h3>
+      <p data-t="electricianDesc">چاککردنەوەی کارەبا</p>
+    </div>
+    <div class="service" data-search="plumber">
+      <span>🔧</span><h3 data-t="plumber">پلامبەر</h3>
+      <p data-t="plumberDesc">ئاو و بۆری</p>
+    </div>
+    <div class="service" data-search="cleaning">
+      <span>🧹</span><h3 data-t="cleaning">پاککردنەوە</h3>
+      <p data-t="cleaningDesc">پاککردنەوەی ماڵ و ئۆفیس</p>
+    </div>
+    <div class="service" data-search="painting">
+      <span>🎨</span><h3 data-t="painting">بۆیەکار</h3>
+      <p data-t="paintingDesc">بۆیەکردنی دیوار و خانوو</p>
+    </div>
+    <div class="service" data-search="carpenter">
+      <span>🪚</span><h3 data-t="carpenter">دارتاش</h3>
+      <p data-t="carpenterDesc">کاری دار و کەوانە</p>
+    </div>
+    <div class="service" data-search="air conditioning">
+      <span>❄️</span><h3 data-t="ac">ساردکەرەوە</h3>
+      <p data-t="acDesc">چاککردن و دامەزراندن</p>
+    </div>
+  </div>
 
-    const kuServices = [
-      ['کارەباکار', 'چاککردنەوەی کارەبا'],
-      ['بۆری‌کار', 'چاککردنەوەی بۆری و ئاو'],
-      ['چاککردنی سپلیت', 'ساردکردنەوە و گەرمکردنەوە'],
-      ['میکانیکی ئۆتۆمبێل', 'چاککردنەوەی ئۆتۆمبێل'],
-      ['پاککردنەوە', 'پاککردنەوەی ماڵ'],
-      ['بۆیاخکاری', 'بۆیاخکردنی ماڵ']
-    ];
+  <section id="companyResults" style="margin-top:30px">
+    <h2 data-t="companiesTitle">کۆمپانیا پەسەندکراوەکان</h2>
+    <div id="companiesList" class="grid"></div>
+    <p class="small" id="companyStatus"></p>
+  </section>
+</main>
 
-    const enServices = [
-      ['Electrician', 'Electrical repairs'],
-      ['Plumber', 'Water & plumbing'],
-      ['AC Repair', 'Cooling & heating'],
-      ['Car Mechanic', 'Car maintenance'],
-      ['Cleaning', 'Home cleaning'],
-      ['Painting', 'Home painting']
-    ];
-
-    function changeLang() {
-      kurdish = !kurdish;
-
-      document.documentElement.lang = kurdish ? 'ku' : 'en';
-      document.documentElement.dir = kurdish ? 'rtl' : 'ltr';
-
-      document.getElementById('heading').textContent =
-        kurdish
-          ? 'خزمەتگوزارییە باوەڕپێکراوەکان بدۆزەرەوە'
-          : 'Find trusted services near you.';
-
-      document.getElementById('description').textContent =
-        kurdish
-          ? 'بە ئاسانی پەیوەندی بە پسپۆڕانەوە بکە.'
-          : 'Connect with skilled professionals for your everyday needs.';
-
-      document.getElementById('servicesTitle').textContent =
-        kurdish ? 'خزمەتگوزارییەکان' : 'Explore Services';
-
-      document.getElementById('search').placeholder =
-        kurdish ? 'بگەڕێ بۆ خزمەتگوزاری...' : 'Search for a service...';
-
-      document.getElementById('contact').textContent =
-        kurdish ? 'پەیوەندی بکە بە NEXO' : 'Contact NEXO';
-
-      const services = document.querySelectorAll('#serviceGrid .service');
-      const names = kurdish ? kuServices : enServices;
-
-      services.forEach((service, i) => {
-        if (names[i]) {
-          service.querySelector('h3').textContent = names[i][0];
-          service.querySelector('p').textContent = names[i][1];
-        }
-      });
-
-      searchServices();
-    }
-
-    function searchServices() {
-      const query = document.getElementById('search').value.trim().toLowerCase();
-      const services = document.querySelectorAll('#serviceGrid .service');
-
-      services.forEach(service => {
-        const content = service.textContent.toLowerCase();
-        service.style.display = content.includes(query) ? '' : 'none';
-      });
-    }
-  </script>
-
-<!-- NEXO SUPABASE CONNECTION -->
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<footer>© 2026 NEXO. All rights reserved.</footer>
 
 <script>
 const SUPABASE_URL = "https://tewifesodufwfhyithlv.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_L_tO7wIsPTagxyB-h37EIw_YVxeAHYf";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let authMode = "signup";
+let currentLanguage = "ku";
 
-console.log("NEXO Supabase connected");
+const translations = {
+ku:{
+login:"چوونەژوورەوە",signup:"دروستکردنی هەژمار",welcome:"بەخێربێیت بۆ NEXO",
+intro:"باشترین خزمەتگوزارییەکان لە شوێنێکی یەکگرتوودا بدۆزەرەوە. بە ئاسانی کۆمپانیا و خزمەتگوزارییەکان بدۆزەرەوە و پەیوەندییان پێوە بکە.",
+join:"ئێستا بەشداربە",authInfo:"هەژمارێک دروست بکە یان بچۆ ژوورەوە.",
+customer:"کڕیار",company:"کۆمپانیا",close:"داخستن",
+servicesTitle:"خزمەتگوزارییەکان",electrician:"کارەباچی",electricianDesc:"چاککردنەوەی کارەبا",
+plumber:"پلامبەر",plumberDesc:"ئاو و بۆری",cleaning:"پاککردنەوە",cleaningDesc:"پاککردنەوەی ماڵ و ئۆفیس",
+painting:"بۆیەکار",paintingDesc:"بۆیەکردنی دیوار و خانوو",carpenter:"دارتاش",carpenterDesc:"کاری دار و کەوانە",
+ac:"ساردکەرەوە",acDesc:"چاککردن و دامەزراندن",companiesTitle:"کۆمپانیا پەسەندکراوەکان",
+search:"گەڕان بۆ خزمەتگوزاری...",companyPlaceholder:"ناوی کۆمپانیا (تەنها بۆ کۆمپانیا)",
+namePlaceholder:"ناوی تەواو",phonePlaceholder:"ژمارەی مۆبایل",addressPlaceholder:"ناونیشانی کۆمپانیا",
+success:"هەژمارەکەت دروستکرا. ئەگەر داوای پشتڕاستکردنەوەی ئیمەیڵ کرا، ئیمەیڵەکەت بپشکنە.",
+logged:"بە سەرکەوتوویی چوویتە ژوورەوە.",logout:"چوونەدەرەوە",noCompanies:"هێشتا کۆمپانیای پەسەندکراو نییە.",
+companyError:"تکایە ناوی کۆمپانیا پڕ بکەرەوە.",bad:"هەڵەیەک ڕوویدا: "
+},
+en:{
+login:"Login",signup:"Create Account",welcome:"Welcome to NEXO",
+intro:"Find the best services in one place. Discover companies and contact them easily.",
+join:"Join Now",authInfo:"Create an account or log in.",
+customer:"Customer",company:"Company",close:"Close",
+servicesTitle:"Services",electrician:"Electrician",electricianDesc:"Electrical repairs",
+plumber:"Plumber",plumberDesc:"Water and plumbing",cleaning:"Cleaning",cleaningDesc:"Home and office cleaning",
+painting:"Painter",paintingDesc:"Wall and house painting",carpenter:"Carpenter",carpenterDesc:"Woodwork and carpentry",
+ac:"Air Conditioning",acDesc:"Repair and installation",companiesTitle:"Approved Companies",
+search:"Search services...",companyPlaceholder:"Company name (for companies only)",
+namePlaceholder:"Full name",phonePlaceholder:"Phone number",addressPlaceholder:"Company address",
+success:"Account created. If email confirmation is required, check your inbox.",
+logged:"You are now logged in.",logout:"Logout",noCompanies:"No approved companies yet.",
+companyError:"Please enter the company name.",bad:"An error occurred: "
+},
+ar:{
+login:"تسجيل الدخول",signup:"إنشاء حساب",welcome:"مرحباً بك في NEXO",
+intro:"اكتشف أفضل الخدمات في مكان واحد. ابحث عن الشركات وتواصل معها بسهولة.",
+join:"انضم الآن",authInfo:"أنشئ حساباً أو سجل الدخول.",
+customer:"زبون",company:"شركة",close:"إغلاق",
+servicesTitle:"الخدمات",electrician:"كهربائي",electricianDesc:"إصلاحات كهربائية",
+plumber:"سباك",plumberDesc:"المياه والأنابيب",cleaning:"تنظيف",cleaningDesc:"تنظيف المنازل والمكاتب",
+painting:"صباغ",paintingDesc:"طلاء الجدران والمنازل",carpenter:"نجار",carpenterDesc:"أعمال النجارة",
+ac:"تكييف الهواء",acDesc:"الصيانة والتركيب",companiesTitle:"الشركات المعتمدة",
+search:"ابحث عن خدمة...",companyPlaceholder:"اسم الشركة (للشركات فقط)",
+namePlaceholder:"الاسم الكامل",phonePlaceholder:"رقم الهاتف",addressPlaceholder:"عنوان الشركة",
+success:"تم إنشاء الحساب. إذا طُلب تأكيد البريد، تحقق من بريدك الإلكتروني.",
+logged:"تم تسجيل الدخول بنجاح.",logout:"تسجيل الخروج",noCompanies:"لا توجد شركات معتمدة حتى الآن.",
+companyError:"يرجى إدخال اسم الشركة.",bad:"حدث خطأ: "
+}
+};
+
+function changeLanguage(lang){
+ currentLanguage=lang;
+ const t=translations[lang];
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="en"?"ltr":"rtl";
+ document.querySelectorAll("[data-t]").forEach(el=>{
+   const key=el.getAttribute("data-t");
+   if(t[key]) el.textContent=t[key];
+ });
+ document.getElementById("search").placeholder=t.search;
+ document.getElementById("fullName").placeholder=t.namePlaceholder;
+ document.getElementById("phone").placeholder=t.phonePlaceholder;
+ document.getElementById("companyName").placeholder=t.companyPlaceholder;
+ document.getElementById("companyAddress").placeholder=t.addressPlaceholder;
+ updateAuthTitle();
+ loadCompanies();
+}
+
+function showAuth(mode){
+ authMode=mode;
+ document.getElementById("authPanel").style.display="block";
+ document.getElementById("message").textContent="";
+ document.getElementById("signupFields").style.display=mode==="signup"?"block":"none";
+ updateAuthTitle();
+ document.getElementById("authPanel").scrollIntoView({behavior:"smooth"});
+}
+function closeAuth(){document.getElementById("authPanel").style.display="none";}
+function updateAuthTitle(){
+ const t=translations[currentLanguage];
+ document.getElementById("authTitle").textContent=authMode==="login"?t.login:t.signup;
+ document.getElementById("submitAuth").textContent=authMode==="login"?t.login:t.signup;
+}
+
+async function ensureProfile(user){
+ const meta=user.user_metadata||{};
+ const role=meta.role==="company"?"company":"customer";
+ const {error}=await supabaseClient.from("profiles").upsert({
+   id:user.id,
+   role:role,
+   full_name:meta.full_name||"",
+   phone:meta.phone||""
+ },{onConflict:"id"});
+ if(error) throw error;
+
+ if(role==="company"){
+   const companyName=meta.company_name||"";
+   if(companyName){
+     const {error:companyError}=await supabaseClient.from("companies").upsert({
+       id:user.id,
+       name:companyName,
+       address:meta.company_address||"",
+       phone:meta.phone||"",
+       status:"pending"
+     },{onConflict:"id",ignoreDuplicates:true});
+     if(companyError) throw companyError;
+   }
+ }
+}
+
+async function submitAuth(){
+ const t=translations[currentLanguage];
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const message=document.getElementById("message");
+ message.textContent="...";
+ try{
+   if(!email||!password) throw new Error("Email and password are required.");
+
+   if(authMode==="signup"){
+     const role=document.getElementById("role").value;
+     const fullName=document.getElementById("fullName").value.trim();
+     const phone=document.getElementById("phone").value.trim();
+     const companyName=document.getElementById("companyName").value.trim();
+     const companyAddress=document.getElementById("companyAddress").value.trim();
+
+     if(role==="company"&&!companyName) throw new Error(t.companyError);
+
+     const {data,error}=await supabaseClient.auth.signUp({
+       email,password,
+       options:{data:{
+         role,full_name:fullName,phone,
+         company_name:companyName,
+         company_address:companyAddress
+       }}
+     });
+     if(error) throw error;
+     if(data.user&&data.session) await ensureProfile(data.user);
+     message.textContent=t.success;
+   }else{
+     const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+     if(error) throw error;
+     await ensureProfile(data.user);
+     message.textContent=t.logged;
+   }
+ }catch(error){
+   message.textContent=t.bad+error.message;
+ }
+}
+
+async function filterServices(){
+ const value=document.getElementById("search").value.toLowerCase();
+ document.querySelectorAll(".service").forEach(card=>{
+   card.style.display=card.innerText.toLowerCase().includes(value)||card.dataset.search.includes(value)?"block":"none";
+ });
+}
+
+async function loadCompanies(){
+ const list=document.getElementById("companiesList");
+ const status=document.getElementById("companyStatus");
+ list.innerHTML="";
+ const {data,error}=await supabaseClient.from("companies")
+   .select("name,address,phone,description")
+   .eq("status","approved");
+ if(error){status.textContent="";return;}
+ if(!data||data.length===0){
+   status.textContent=translations[currentLanguage].noCompanies;
+   return;
+ }
+ status.textContent="";
+ data.forEach(company=>{
+   const card=document.createElement("div");
+   card.className="service";
+   const title=document.createElement("h3");
+   title.textContent=company.name||"Company";
+   const address=document.createElement("p");
+   address.textContent=company.address||"";
+   const phone=document.createElement("p");
+   phone.textContent=company.phone||"";
+   card.append(title,address,phone);
+   list.appendChild(card);
+ });
+}
+
+supabaseClient.auth.getSession().then(({data})=>{
+ if(data.session) loadCompanies();
+});
+changeLanguage("ku");
 </script>
-
-<!-- NEXO AUTH SYSTEM -->
-
-<style>
-.auth-box {
-  background:#17181d;
-  border:1px solid #555;
-  border-radius:16px;
-  padding:22px;
-  margin:25px 0;
-  color:white;
-}
-.auth-box h2 {text-align:center;color:#ddd}
-.auth-box input,.auth-box select {
-  width:100%;
-  padding:13px;
-  margin:8px 0;
-  border-radius:8px;
-  border:1px solid #555;
-  background:#25262b;
-  color:white;
-  box-sizing:border-box;
-}
-.auth-box button {
-  width:100%;
-  padding:13px;
-  margin-top:12px;
-  background:#d0d0d0;
-  color:#111;
-  border:0;
-  border-radius:8px;
-  font-weight:bold;
-}
-#authMessage {text-align:center;margin-top:12px}
-</style>
-
-<div class="auth-box">
-  <h2>NEXO ACCOUNT</h2>
-
-  <select id="accountType">
-    <option value="customer">Customer</option>
-    <option value="company">Company</option>
-  </select>
-
-  <input id="fullName" placeholder="Full name">
-
-  <input id="phone" placeholder="Phone number">
-
-  <input id="email" type="email" placeholder="Email">
-
-  <input id="password" type="password"
-         placeholder="Password">
-
-  <button onclick="nexoSignup()">Create Account</button>
-
-  <button onclick="nexoLogin()">Login</button>
-
-  <p id="authMessage"></p>
-</div>
-
-<script>
-async function nexoSignup() {
-  const name = document.getElementById("fullName").value.trim();
-  const phone = document.getElementById("phone").value.trim();
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const role = document.getElementById("accountType").value;
-  const message = document.getElementById("authMessage");
-
-  if (!name || !phone || !email || !password) {
-    message.textContent = "Please fill all fields";
-    return;
-  }
-
-  if (password.length < 6) {
-    message.textContent = "Password must be at least 6 characters";
-    return;
-  }
-
-  message.textContent = "Creating account...";
-
-  const {data, error} = await supabaseClient.auth.signUp({
-    email,
-    password
-  });
-
-  if (error) {
-    message.textContent = error.message;
-    return;
-  }
-
-  if (data.user) {
-    const {error: profileError} = await supabaseClient
-      .from("profiles")
-      .insert({
-        id: data.user.id,
-        role,
-        full_name: name,
-        phone
-      });
-
-    if (profileError) {
-      message.textContent = "Account created, but profile error: " + profileError.message;
-      return;
-    }
-
-    message.textContent = "Account created successfully!";
-  }
-}
-
-async function nexoLogin() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const message = document.getElementById("authMessage");
-
-  const {error} = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  message.textContent = error
-    ? error.message
-    : "Welcome to NEXO!";
-}
-</script>
-
 </body>
 </html>
